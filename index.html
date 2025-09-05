@@ -194,28 +194,40 @@
             loop(); // Start the game loop
         }
 
-        // Event listener for clicks/touches on the entire canvas
-        canvas.addEventListener('pointerdown', () => {
-            // Resume audio context on first user interaction
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            
-            if (!gameStarted) {
-                gameStarted = true;
-                splashScreen.style.display = 'none';
-                reset();
-                return;
-            }
+        // Função única para tratar qualquer input de salto (touch, click, teclado)
+function handleJump(event) {
+    // Resume audio context no primeiro toque/click/tecla
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    if (!gameStarted) {
+        gameStarted = true;
+        splashScreen.style.display = 'none';
+        reset();
+        return;
+    }
+    if (!running) {
+        reset();
+    } else if (player.grounded) {
+        player.velY = JUMP;
+        player.grounded = false;
+        playSound(440, 0.1, 'triangle');
+    }
+    // Prevenir duplo disparo de toque
+    if (event) event.preventDefault();
+}
 
-            if (!running) {
-                reset();
-            } else if (player.grounded) {
-                player.velY = JUMP;
-                player.grounded = false;
-                playSound(440, 0.1, 'triangle');
-            }
-        });
+// Para toque (touch) e clique esquerdo do rato
+canvas.addEventListener('mousedown', handleJump);
+canvas.addEventListener('touchstart', handleJump);
+
+// Para barra de espaço no teclado
+window.addEventListener('keydown', function(event) {
+    if (event.code === 'Space' || event.key === ' ' || event.keyCode === 32) {
+        handleJump(event);
+    }
+});
+
 
         // Drawing Functions
         function drawPlayer() {
@@ -357,3 +369,4 @@
     </script>
 </body>
 </html>
+
